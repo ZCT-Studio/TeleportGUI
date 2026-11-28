@@ -22,6 +22,13 @@ Sections appear in this order when applicable: **Added / 新增**, **Changed / �
 
 ## [Unreleased / 未发布]
 
+## [1.1.1] - 2026-11-28
+
+### Fixed / 修复
+
+- Fix the problem where the server throws a `ClassCastException` when stopping
+<br> 修复服务端停止时抛出`ClassCastException`的问题
+
 ## [1.1.0] - 2026-11-11
 
 ### Changed / 变更

@@ -29,6 +29,7 @@ public final class GeyserApiBridge {
 
     private final GeyserApi api;
     private final EventBus<EventRegistrar> eventBus;
+    private final EventRegistrar registrar;
 
     private Object emoteSubscriber;
 
@@ -39,6 +40,7 @@ public final class GeyserApiBridge {
     private GeyserApiBridge(GeyserApi api) {
         this.api = api;
         this.eventBus = api.eventBus();
+        this.registrar = EventRegistrar.of(this);
     }
 
     public static void setServerInstance(MinecraftServer server) {
@@ -106,16 +108,17 @@ public final class GeyserApiBridge {
         }
 
         emoteSubscriber = eventBus.subscribe(
-                org.geysermc.geyser.api.event.EventRegistrar.of(this),
+                registrar,
                 ClientEmoteEvent.class,
                 this::handleEmoteEvent);
         registered = true;
     }
 
-    @SuppressWarnings("unchecked")
     public synchronized void unregisterAll() {
         if (emoteSubscriber != null) {
-            eventBus.unsubscribe((org.geysermc.geyser.api.event.EventSubscriber<org.geysermc.geyser.api.event.EventRegistrar, ? extends org.geysermc.event.Event>) emoteSubscriber);
+            // Geyser 2.12 起 subscribe 返回的 GeyserEventSubscriber 不再实现 api 的
+            // EventSubscriber 接口，直接强转会抛 ClassCastException，改用 registrar 整体注销
+            eventBus.unregisterAll(registrar);
             emoteSubscriber = null;
         }
         registered = false;
